@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reel esercizi · Chinesibis</title>
+<meta name="description" content="Video brevi degli esercizi, con i muscoli che lavorano.">
+<meta name="theme-color" content="#0b0e12">
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(font/barlow-condensed-latin-600-normal.woff2)}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(font/barlow-condensed-latin-700-normal.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0e12;color:#eef1f4;font:600 18px/1.35 "Barlow Condensed",sans-serif}
+header{padding:28px 16px 12px;max-width:1100px;margin:auto}
+h1{margin:0 0 4px;font-size:38px;line-height:1.05}
+header p{margin:0 0 16px;color:#a9b3bf}
+.cerca{display:flex;gap:8px;flex-wrap:wrap}
+input,select{font:inherit;color:inherit;background:#171c23;border:1px solid #2e3742;border-radius:10px;padding:10px 12px;min-height:46px}
+input{flex:1 1 200px;min-width:0}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px;padding:12px 16px 48px;max-width:1100px;margin:auto}
+.v{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.v img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#171c23}
+.v b{display:block;margin-top:8px;font-weight:700;font-size:20px;line-height:1.15}
+.v small{color:#ff8a7c;font-size:16px}
+:focus-visible{outline:3px solid #ff8a7c;outline-offset:3px;border-radius:12px}
+dialog{border:0;padding:0;background:#0b0e12;color:inherit;border-radius:16px;width:min(94vw,430px);max-height:96dvh}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+dialog video{display:block;width:100%;max-height:calc(96dvh - 78px);background:#000}
+.az{display:flex;gap:8px;padding:14px}
+.az>*{flex:1;font:inherit;text-align:center;text-decoration:none;color:#eef1f4;background:#1d242d;border:1px solid #35404d;border-radius:10px;padding:11px 6px;min-height:48px;cursor:pointer}
+#vuoto{padding:24px 16px;text-align:center;color:#a9b3bf}
+</style>
+</head>
+<body>
+<header>
+<h1>Reel esercizi</h1>
+<p id="conta">&nbsp;</p>
+<div class="cerca"><input id="cerca" type="search" placeholder="Cerca un esercizio" aria-label="Cerca un esercizio"><select id="muscolo" aria-label="Muscolo"><option value="">Tutti i muscoli</option></select></div>
+</header>
+<main id="lista"></main>
+<p id="vuoto" hidden>Nessun video trovato.</p>
+<dialog id="apri"><video id="film" controls loop muted playsinline></video><div class="az"><button id="manda">Condividi</button><a id="scarica" download>Scarica</a><button id="chiudi">Chiudi</button></div></dialog>
+<script>
+const $=i=>document.getElementById(i);let tutti=[],ora=null
+const chiaro=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+function mostra(){
+  const p=chiaro($('cerca').value).split(/\s+/),m=$('muscolo').value
+  const l=tutti.filter(v=>p.every(x=>chiaro(v.nome+' '+v.muscoli.join(' ')).includes(x))&&(!m||v.muscoli.includes(m)))
+  $('conta').textContent=l.length===1?'1 video':l.length+' video';$('vuoto').hidden=l.length>0
+  $('lista').replaceChildren(...l.map(v=>{
+    const b=document.createElement('button');b.className='v';b.onclick=()=>location.hash=v.id
+    const i=new Image();i.src=`copertine/${v.id}.jpg`;i.alt='';i.loading='lazy'
+    const n=document.createElement('b');n.textContent=v.nome+(v.sesso==='female'?' (donna)':'')
+    const s=document.createElement('small');s.textContent=v.muscoli.join(' · ');b.append(i,n,s);return b}))
+}
+function apri(){
+  ora=tutti.find(v=>v.id===decodeURIComponent(location.hash.slice(1)))
+  if(!ora){if($('apri').open)$('apri').close();return}
+  $('film').src=`video/${ora.id}.mp4`;$('film').poster=`copertine/${ora.id}.jpg`;$('scarica').href=$('film').src;$('scarica').download=ora.nome+'.mp4'
+  if(!$('apri').open)$('apri').showModal();$('film').play().catch(()=>{})
+}
+$('apri').addEventListener('close',()=>{$('film').pause();if(location.hash)history.replaceState(null,'',location.pathname+location.search)})
+$('apri').onclick=e=>{if(e.target===$('apri'))$('apri').close()}
+$('chiudi').onclick=()=>$('apri').close()
+$('manda').onclick=async()=>{
+  const link=location.href
+  try{
+    const f=new File([await(await fetch($('film').src)).blob()],ora.nome+'.mp4',{type:'video/mp4'})
+    if(navigator.canShare?.({files:[f]}))return await navigator.share({files:[f],title:ora.nome})
+    if(navigator.share)return await navigator.share({title:ora.nome,url:link})
+    await navigator.clipboard.writeText(link);$('manda').textContent='Link copiato';setTimeout(()=>$('manda').textContent='Condividi',1800)
+  }catch(e){}
+}
+$('cerca').oninput=$('muscolo').onchange=mostra;addEventListener('hashchange',apri)
+fetch('catalogo.json',{cache:'no-cache'}).then(r=>r.json()).then(c=>{tutti=c;for(const m of[...new Set(c.flatMap(v=>v.muscoli))].sort())$('muscolo').add(new Option(m));mostra();apri()}).catch(()=>{$('vuoto').hidden=false;$('vuoto').textContent='La libreria non si è caricata. Riprova tra poco.'})
+</script>
+</body>
+</html>

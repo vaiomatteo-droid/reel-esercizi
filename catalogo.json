@@ -1,0 +1,54 @@
+[
+ {
+  "id": "spacewheel-romanian-deadlift",
+  "esercizio": "spacewheel-romanian-deadlift",
+  "nome": "Spacewheel Romanian Deadlift",
+  "sesso": "male",
+  "muscoli": [
+   "Femorali",
+   "Glutei",
+   "Lombari"
+  ],
+  "secondi": 11.2,
+  "creato": "2026-12-30"
+ },
+ {
+  "id": "spacewheel-seated-row",
+  "esercizio": "spacewheel-seated-row",
+  "nome": "Spacewheel Seated Row",
+  "sesso": "male",
+  "muscoli": [
+   "Dorso alto",
+   "Gran dorsale",
+   "Deltoide posteriore"
+  ],
+  "secondi": 10.4,
+  "creato": "2026-12-30"
+ },
+ {
+  "id": "spacewheel-split-squat",
+  "esercizio": "spacewheel-split-squat",
+  "nome": "Spacewheel Split Squat",
+  "sesso": "male",
+  "muscoli": [
+   "Quadricipiti",
+   "Glutei",
+   "Femorali"
+  ],
+  "secondi": 11.2,
+  "creato": "2026-12-30"
+ },
+ {
+  "id": "spacewheel-squat",
+  "esercizio": "spacewheel-squat",
+  "nome": "Spacewheel Squat",
+  "sesso": "male",
+  "muscoli": [
+   "Quadricipiti",
+   "Glutei",
+   "Adduttori"
+  ],
+  "secondi": 11.2,
+  "creato": "2026-12-30"
+ }
+]
