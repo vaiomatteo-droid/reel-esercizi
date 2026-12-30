@@ -1,6 +1,8 @@
 """Crea i reel verticali (720 x 1280, circa 10 secondi) dagli esercizi della libreria 3D.
 
     python3 strumento/crea.py spacewheel-squat spacewheel-seated-row
+    python3 strumento/crea.py --prossimi 10 --prova                          # i prossimi della lista, solo immagini di prova
+    python3 strumento/crea.py --prossimi 10                                  # i prossimi della lista
     python3 strumento/crea.py wall-ball --sesso female --giro 40 --prova     # solo quattro immagini, in /tmp/prova-ID.png
 
 La libreria vaiomatteo-droid/esercizi-3d viene solo letta: se ne scarica una copia in .libreria, che non si carica mai da nessuna parte.
@@ -37,7 +39,10 @@ def foto(lavoro):
         b.close()
 
 def main():
-    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('id', nargs='+'); a.add_argument('--sesso', default='male', choices=['male', 'female']); a.add_argument('--firma', default='CHINESIBIS'); a.add_argument('--giro', default='35', help='gradi di cui gira la camera'); a.add_argument('--vicino', help='larghezza dell’inquadratura per gli esercizi larghi, di norma 0.84'); a.add_argument('--secondi', type=float, default=10); a.add_argument('--prova', action='store_true'); a = a.parse_args()
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('id', nargs='*'); a.add_argument('--prossimi', type=int, default=0, help='quanti prendere da lista.json tra quelli senza video'); a.add_argument('--sesso', default='male', choices=['male', 'female']); a.add_argument('--firma', default='CHINESIBIS'); a.add_argument('--giro', default='35', help='gradi di cui gira la camera'); a.add_argument('--vicino', help='larghezza dell’inquadratura per gli esercizi larghi, di norma 0.84'); a.add_argument('--secondi', type=float, default=10); a.add_argument('--prova', action='store_true'); a = a.parse_args()
+    if a.prossimi:
+        f = REPO / 'catalogo.json'; fatti = {v['id'] for v in json.loads(f.read_text())} if f.exists() else set(); a.id += [v['id'] for v in json.loads((REPO / 'lista.json').read_text()) if v['id'] not in fatti][:a.prossimi]
+    if not a.id: sys.exit('La lista è finita: hanno tutti il video.')
     prepara(); tutti = {e['id']: e for e in json.loads((LIB / 'data/catalog.json').read_text())}; manca = [i for i in a.id if i not in tutti]
     if manca: sys.exit('Non sono nella libreria 3D: ' + ', '.join(manca))
     server = subprocess.Popen(['node', 'node_modules/vite/bin/vite.js', 'web', '--port', str(PORTA), '--strictPort'], cwd=LIB, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -52,7 +57,7 @@ def main():
                 ks = [round(x * n) for x in (0, .13, .5, .63)] if a.prova else list(range(n)); w = 1 if a.prova else 4
                 with ProcessPoolExecutor(w) as pool: list(pool.map(foto, [(url, d, ks[j::w], n, giri) for j in range(w)]))
                 if a.prova: run('ffmpeg', '-v', 'error', '-y', '-pattern_type', 'glob', '-i', f'{d}/*.jpg', '-vf', 'scale=360:-1,tile=4x1', '-frames:v', '1', f'/tmp/prova-{nome}.png'); print(f'/tmp/prova-{nome}.png'); continue
-                run('ffmpeg', '-v', 'error', '-y', '-framerate', str(e['fps']), '-i', f'{d}/%04d.jpg', '-c:v', 'libx264', '-crf', '19', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', REPO / f'video/{nome}.mp4')
+                run('ffmpeg', '-v', 'error', '-y', '-framerate', str(e['fps']), '-i', f'{d}/%04d.jpg', '-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', REPO / f'video/{nome}.mp4')
                 run('ffmpeg', '-v', 'error', '-y', '-i', f'{d}/{round(.55 * n):04}.jpg', '-vf', 'scale=480:-1', '-q:v', '4', REPO / f'copertine/{nome}.jpg')
             f = REPO / 'catalogo.json'; c = json.loads(f.read_text()) if f.exists() else []; voce = dict(id=nome, esercizio=i, nome=e['name'], sesso=a.sesso, muscoli=muscoli, secondi=round(n / e['fps'], 1), creato=date.today().isoformat())
             f.write_text(json.dumps(sorted([v for v in c if v['id'] != nome] + [voce], key=lambda v: v['nome']), ensure_ascii=False, indent=1) + '\n'); print(f"{e['name']}: video/{nome}.mp4, {round(time.time() - t)} s")

@@ -11,6 +11,8 @@ python3 strumento/crea.py ID --prova     # quattro immagini di prova
 python3 strumento/crea.py ID             # video, copertina e voce nel catalogo
 ```
 
+`lista.json` è la lista dei 100 esercizi da fare, 10 al giorno, in ordine: `--prossimi 10` prende i primi 10 che non hanno ancora il video.
+
 `ID` è il campo `id` del catalogo di esercizi-3d, per esempio `spacewheel-squat`. Opzioni: `--sesso female`, `--giro 40`, `--vicino 0.8`, `--firma "TESTO"`. Poi commit e push di `video`, `copertine` e `catalogo.json`.
 
 ## Licenze

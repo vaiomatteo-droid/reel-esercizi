@@ -66,12 +66,16 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 const step = (a: number, b: number, t: number) => ease(Math.min(1, Math.max(0, (t - a) / (b - a))))
 const turn = Number(q.get('turn') ?? 35)
 const opacity = [...p.opacity]
+// where the body goes during the whole movement
+const body: THREE.Vector3[] = []
 const middle = new THREE.Vector3()
-{
+for (let k = 0; k < 10; k++) {
+  p.clock = Math.floor((k * p.frames) / 10)
+  p.draw()
   const at = p.loaded.skin.points as Float32Array
-  for (let i = 0; i < at.length; i += 3) middle.add(new THREE.Vector3(at[i], at[i + 1], at[i + 2]))
-  middle.multiplyScalar(3 / at.length)
+  for (let i = 0; i < at.length; i += 3 * 37) body.push(new THREE.Vector3(at[i], at[i + 1], at[i + 2]))
 }
+for (const v of body) middle.addScaledVector(v, 1 / body.length)
 /** t goes from 0 to 1 over the whole film. The last picture runs into the first. */
 const shot = (t: number, loops: number) => {
   const mark = step(0.3, 0.4, t) * (1 - step(0.88, 0.98, t))
@@ -84,8 +88,16 @@ const shot = (t: number, loops: number) => {
   const from = new THREE.Vector3(Math.sin(a) * flat, cam.from[1] * 0.55, Math.cos(a) * flat).normalize()
   // wide exercises (on the floor, on machines): closer, and more towards the body than towards the equipment
   const wide = cam.width / cam.height > 0.78
-  const v = p.view({ ...cam, height: cam.height * 1.42, width: cam.width * (wide ? Number(q.get('near') ?? 0.84) : 1.1) })
+  const right = new THREE.Vector3(0, 1, 0).cross(from).normalize()
+  const x = body.map((q) => q.dot(right))
+  const [lo, hi] = [Math.min(...x), Math.max(...x)]
+  const width = Math.max(cam.width * (wide ? Number(q.get('near') ?? 0.84) : 1.1), (hi - lo) * 1.1)
+  const v = p.view({ ...cam, height: cam.height * 1.42, width })
   if (wide) v.target.lerp(middle, 0.42).setY(cam.center[1])
+  const now = v.target.dot(right)      // the body never leaves the picture
+  const seen = 2 * v.distance * Math.tan(THREE.MathUtils.degToRad(3)) * (W / H)
+  const edge = Math.max(0, seen / 2 - (hi - lo) * 0.04)
+  v.target.addScaledVector(right, (hi - lo) / 2 > edge ? (hi + lo) / 2 - now : Math.min(lo + edge, Math.max(hi - edge, now)) - now)
   v.from = from
   v.target.y += Number(q.get('up') ?? -0.06)
   p.look(v)
