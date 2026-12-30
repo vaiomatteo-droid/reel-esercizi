@@ -1,5 +1,134 @@
 [
  {
+  "id": "machine-leg-press",
+  "esercizio": "machine-leg-press",
+  "nome": "45-Degree Leg Press",
+  "sesso": "male",
+  "muscoli": [
+   "Quadricipiti",
+   "Glutei",
+   "Adduttori"
+  ],
+  "secondi": 11.4,
+  "creato": "2026-12-30"
+ },
+ {
+  "id": "bodyweight-squat",
+  "esercizio": "bodyweight-squat",
+  "nome": "Bodyweight Squat",
+  "sesso": "male",
+  "muscoli": [
+   "Quadricipiti",
+   "Glutei",
+   "Adduttori"
+  ],
+  "secondi": 8.0,
+  "creato": "2026-12-30"
+ },
+ {
+  "id": "cat-camel",
+  "esercizio": "cat-camel",
+  "nome": "Cat-Camel",
+  "sesso": "male",
+  "muscoli": [
+   "Core",
+   "Lombari",
+   "Dorso alto"
+  ],
+  "secondi": 10.0,
+  "creato": "2026-12-30"
+ },
+ {
+  "id": "dumbbell-curl",
+  "esercizio": "dumbbell-curl",
+  "nome": "Dumbbell Curl",
+  "sesso": "male",
+  "muscoli": [
+   "Bicipiti",
+   "Avambracci"
+  ],
+  "secondi": 10.2,
+  "creato": "2026-12-30"
+ },
+ {
+  "id": "dumbbell-lateral-raise",
+  "esercizio": "dumbbell-lateral-raise",
+  "nome": "Dumbbell Lateral Raise",
+  "sesso": "male",
+  "muscoli": [
+   "Deltoide laterale",
+   "Deltoide anteriore",
+   "Trapezio"
+  ],
+  "secondi": 9.6,
+  "creato": "2026-12-30"
+ },
+ {
+  "id": "front-plank-on-elbows",
+  "esercizio": "front-plank-on-elbows",
+  "nome": "Front Plank",
+  "sesso": "male",
+  "muscoli": [
+   "Core",
+   "Deltoide anteriore",
+   "Glutei"
+  ],
+  "secondi": 8.0,
+  "creato": "2026-12-30"
+ },
+ {
+  "id": "glute-bridge",
+  "esercizio": "glute-bridge",
+  "nome": "Glute Bridge",
+  "sesso": "male",
+  "muscoli": [
+   "Glutei",
+   "Femorali",
+   "Quadricipiti"
+  ],
+  "secondi": 9.6,
+  "creato": "2026-12-30"
+ },
+ {
+  "id": "kettlebell-farmers-carry",
+  "esercizio": "kettlebell-farmers-carry",
+  "nome": "Kettlebell Farmer's Carry",
+  "sesso": "male",
+  "muscoli": [
+   "Avambracci",
+   "Trapezio",
+   "Core"
+  ],
+  "secondi": 11.2,
+  "creato": "2026-12-30"
+ },
+ {
+  "id": "lat-pulldown",
+  "esercizio": "lat-pulldown",
+  "nome": "Lat Pulldown",
+  "sesso": "male",
+  "muscoli": [
+   "Gran dorsale",
+   "Dorso alto",
+   "Bicipiti"
+  ],
+  "secondi": 10.2,
+  "creato": "2026-12-30"
+ },
+ {
+  "id": "push-up",
+  "esercizio": "push-up",
+  "nome": "Push-Up",
+  "sesso": "male",
+  "muscoli": [
+   "Pettorali",
+   "Tricipiti",
+   "Deltoide anteriore"
+  ],
+  "secondi": 9.0,
+  "creato": "2026-12-30"
+ },
+ {
   "id": "spacewheel-romanian-deadlift",
   "esercizio": "spacewheel-romanian-deadlift",
   "nome": "Spacewheel Romanian Deadlift",
