@@ -8,10 +8,12 @@ const entry = (await (await fetch('/catalog.json')).json()).find((e: { id: strin
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const p = new ExercisePlayer(canvas, { data: '', background: 0x111112, accent: 0xff3b2a }) as any
 // our own body (folder corpo) on the joints of the library: same movements, same muscles
+// two versions: loose shorts, or short ones (corpo/corto) that leave the thighs in sight
+const folder = q.get('short') ? 'corpo/corto' : 'corpo'
 const lib = p.library, clipOf = lib.clip.bind(lib)
-lib.rig = (name: string) => lib.pair('corpo', name)
+lib.rig = (name: string) => lib.pair(folder, name)
 lib.clip = async (...a: unknown[]) => {
-  const clip = await clipOf(...a), rig = await lib.pair('corpo', clip.header.rig), under = rig.array('sotto', Uint16Array)
+  const clip = await clipOf(...a), rig = await lib.pair(folder, clip.header.rig), under = rig.array('sotto', Uint16Array)
   const group = new Map<number, number>(), old = clip.array('faces', Uint16Array)
   let at = 0
   clip.header.counts.forEach((n: number, g: number) => { if (g) { for (let i = 0; i < n / 3; i++) group.set(old[at + i], g); at += n / 3 } })

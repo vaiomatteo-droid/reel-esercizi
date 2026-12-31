@@ -21,6 +21,13 @@ MUSCOLI = {'Abductors': 'Abduttori', 'Adductors': 'Adduttori', 'Biceps': 'Bicipi
            'Hip Flexors': 'Flessori dell’anca', 'Lats': 'Gran dorsale', 'Lower Back': 'Lombari', 'Neck': 'Collo', 'Obliques': 'Obliqui', 'Quads': 'Quadricipiti', 'Rear Delts': 'Deltoide posteriore', 'Side Delts': 'Deltoide laterale', 'Tibialis': 'Tibiale anteriore',
            'Traps': 'Trapezio', 'Triceps': 'Tricipiti', 'Upper Back': 'Dorso alto'}
 
+GAMBE = {'Abductors', 'Adductors', 'Calves', 'Glutes', 'Hamstrings', 'Hip Flexors', 'Quads', 'Tibialis'}
+
+def corto(e, scelta=None):
+    """Pantaloncino corto solo dove si illuminano soprattutto gambe e glutei; largo dove lavorano addome, busto o braccia."""
+    if scelta: return scelta == 'corto'
+    m = e['muscles']; return max(m, key=lambda x: x['share'])['name'] in GAMBE or sum(x['share'] for x in m if x['name'] in GAMBE) > sum(x['share'] for x in m) / 2
+
 def run(*c, **k): subprocess.run(c, check=True, **k)
 
 def prepara():
@@ -46,7 +53,7 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('id', nargs='*'); a.add_argument('--prossimi', type=int, default=0, help='quanti prendere da lista.json tra quelli senza video'); a.add_argument('--sesso', default='male', choices=['male', 'female']); a.add_argument('--firma', default='CHINESIBIS'); a.add_argument('--giro', help='gradi di cui gira la camera, di norma 35'); a.add_argument('--da', help='gradi di cui spostare il punto di partenza della camera, di norma 0'); a.add_argument('--vicino', help='larghezza dell’inquadratura per gli esercizi larghi, di norma 0.84'); a.add_argument('--secondi', type=float, default=10); a.add_argument('--prova', action='store_true'); a = a.parse_args()
     if a.prossimi:
         f = REPO / 'catalogo.json'; fatti = {v['id'] for v in json.loads(f.read_text())} if f.exists() else set(); a.id += [v['id'] for v in json.loads((REPO / 'lista.json').read_text()) if v['id'] not in fatti][:a.prossimi]
-    scelte = {v['id']: v for v in json.loads((REPO / 'lista.json').read_text())}      # "giro", "da" e "vicino" di un esercizio si possono scrivere in lista.json
+    scelte = {v['id']: v for v in json.loads((REPO / 'lista.json').read_text())}      # "giro", "da", "vicino" e "pantaloncino" (corto o largo) di un esercizio si possono scrivere in lista.json
     if not a.id: sys.exit('La lista è finita: hanno tutti il video.')
     prepara(); tutti = {e['id']: e for e in json.loads((LIB / 'data/catalog.json').read_text())}; manca = [i for i in a.id if i not in tutti]
     if manca: sys.exit('Non sono nella libreria 3D: ' + ', '.join(manca))
@@ -58,7 +65,7 @@ def main():
         for i in a.id:
             t = time.time(); e = tutti[i]; muscoli = [MUSCOLI[m['name']] for m in sorted(e['muscles'], key=lambda m: -m['share'])[:3]]; giri = max(1, round(a.secondi * e['fps'] / e['frames'])); n = giri * e['frames']; nome = i + ('-donna' if a.sesso == 'female' else '')
             camera = lambda k, normale: getattr(a, k) or scelte.get(i, {}).get(k, normale)
-            url = f'http://localhost:{PORTA}/reel{"-donna" if a.sesso == "female" else ""}.html?' + urllib.parse.urlencode({'id': i, 'sex': a.sesso, 'title': e['name'], 'sub': ' · '.join(muscoli), 'sign': a.firma, 'turn': camera('giro', 35), 'start': camera('da', 0), 'near': camera('vicino', .84)})
+            url = f'http://localhost:{PORTA}/reel{"-donna" if a.sesso == "female" else ""}.html?' + urllib.parse.urlencode({'id': i, 'sex': a.sesso, 'title': e['name'], 'sub': ' · '.join(muscoli), 'sign': a.firma, 'turn': camera('giro', 35), 'start': camera('da', 0), 'near': camera('vicino', .84)} | ({'short': 1} if corto(e, scelte.get(i, {}).get('pantaloncino')) else {}))
             with tempfile.TemporaryDirectory() as d:
                 ks = [round(x * n) for x in (0, .13, .5, .63)] if a.prova else list(range(n)); w = 1 if a.prova else 4
                 with ProcessPoolExecutor(w) as pool: list(pool.map(foto, [(url, d, ks[j::w], n, giri) for j in range(w)]))

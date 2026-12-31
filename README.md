@@ -6,7 +6,7 @@ I movimenti vengono dalla libreria 3D [esercizi-3d](https://github.com/vaiomatte
 
 ## Il corpo
 
-L'uomo dei video è nella cartella `corpo`: un modello generato con Tripo, montato sullo scheletro di esercizi-3d. Muscoli e movimenti restano quelli della libreria. La versione donna (`--sesso female`) usa ancora il corpo della libreria, nello stile di prima.
+L'uomo dei video è nella cartella `corpo`: un modello generato con Tripo, montato sullo scheletro di esercizi-3d. Muscoli e movimenti restano quelli della libreria. Ha due pantaloncini: corto e aderente (`corpo/corto`) dove si illuminano soprattutto gambe e glutei, largo in tutti gli altri esercizi. Lo strumento sceglie da solo in base ai muscoli; per forzarlo si scrive `"pantaloncino": "corto"` o `"largo"` nella riga dell'esercizio in `lista.json`. La versione donna (`--sesso female`) usa ancora il corpo della libreria, nello stile di prima.
 
 ## Aggiungere un video
 

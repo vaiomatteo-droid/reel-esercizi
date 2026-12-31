@@ -3,3 +3,4 @@ https://creativecommons.org/licenses/by/4.0/deed.it
 
 Modificato: triangoli ridotti, texture tolte, corpo adattato allo scheletro di esercizi-3d, dita articolate.
 Chi usa i video o il modello deve citare: "Modello 3D: Tripo, CC BY 4.0".
+La versione con il pantaloncino corto (cartella corto) riprende il rilievo di cosce e bacino dal corpo di esercizi-3d, MIT, © Mustafa Cihat Aykaş (LICENZA-MODELLI.txt).
