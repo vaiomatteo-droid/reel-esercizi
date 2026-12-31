@@ -28,6 +28,8 @@ dialog::backdrop{background:rgba(0,0,0,.8)}
 dialog video{display:block;width:100%;max-height:calc(96dvh - 78px);background:#000}
 .az{display:flex;gap:8px;padding:14px}
 .az>*{flex:1;font:inherit;text-align:center;text-decoration:none;color:#eef1f4;background:#1d242d;border:1px solid #35404d;border-radius:10px;padding:11px 6px;min-height:48px;cursor:pointer}
+footer{padding:0 16px 40px;max-width:1100px;margin:auto;color:#a9b3bf;font-size:16px}
+footer a{color:inherit}
 #vuoto{padding:24px 16px;text-align:center;color:#a9b3bf}
 </style>
 </head>
@@ -39,6 +41,7 @@ dialog video{display:block;width:100%;max-height:calc(96dvh - 78px);background:#
 </header>
 <main id="lista"></main>
 <p id="vuoto" hidden>Nessun video trovato.</p>
+<footer>Modello 3D: <a href="https://www.tripo3d.ai">Tripo</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a>, modificato</footer>
 <dialog id="apri"><video id="film" controls loop muted playsinline></video><div class="az"><button id="manda">Condividi</button><a id="scarica" download>Scarica</a><button id="chiudi">Chiudi</button></div></dialog>
 <script>
 const $=i=>document.getElementById(i);let tutti=[],ora=null
