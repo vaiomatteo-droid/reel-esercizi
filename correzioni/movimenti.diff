@@ -1,0 +1,154 @@
+--- a/motions/flow.py	2027-01-01 06:42:58.884756525 +0100
++++ b/motions/flow.py	2027-01-01 09:44:23.702842267 +0100
+@@ -72,6 +72,14 @@
+                 p[q] = .5 * (2 * c[1] + (c[2] - c[0]) * s + (2 * c[0] - 5 * c[1] + 4 * c[2] - c[3]) * s * s + (3 * c[1] - c[0] - 3 * c[2] + c[3]) * s ** 3)
+                 if q[:-1] == 'hw': p[q][1] = max(p[q][1], min(c[1][1], c[2][1]))
+                 if q[:-1] == 'fy': p[q] = np.maximum(p[q], min(c[1], c[2]))
++            if flow == 'liscio':      # speed follows the real time between the keys, and nothing overshoots
++                h = b - a; T0 = a - (T[j - 1] if j else T[-2] - 1); T2 = (T[j + 2] if j + 2 < len(T) else 1 + T[1]) - b; p = {}
++                def slope(d0, h0, d1, h1): m0, m1 = d0 / h0, d1 / h1; return np.where(m0 * m1 <= 0, 0., (m0 * h1 + m1 * h0) / (h0 + h1)), 3 * np.minimum(abs(m0), abs(m1))
++                for q in names:
++                    c = [np.asarray(k[q], float) for k in K]
++                    if q[:-1] in AIM: c = [unit(x) for x in c]
++                    s0, l0 = slope(c[1] - c[0], T0, c[2] - c[1], h); s1, l1 = slope(c[2] - c[1], h, c[3] - c[2], T2); s0, s1 = np.clip(s0, -l0, l0), np.clip(s1, -l1, l1)
++                    p[q] = (2 * s ** 3 - 3 * s * s + 1) * c[1] + (s ** 3 - 2 * s * s + s) * h * s0 + (3 * s * s - 2 * s ** 3) * c[2] + (s ** 3 - s * s) * h * s1
+             out.append(p); continue
+         T = times; a = None
+         for (t0, k0), (t1, k1) in zip(T, T[1:]):
+--- a/motions/lib.py	2027-01-01 06:42:58.885356322 +0100
++++ b/motions/lib.py	2027-01-01 09:44:23.815026891 +0100
+@@ -24,7 +24,7 @@
+     **{n: G(n) for n in ('bar', 'bar-heavy', 'bar-light', 'bar-empty', 'bar-small', 'dumbbell', 'dumbbell-small', 'trapbar')},
+     'kettlebell': K((0, 1, 0)), 'kettlebell-rack': K((0, -.55, -1)), 'kettlebell-down': K((0, -1, 0)), 'kettlebell-up': K((0, 1, 0)),
+     'swing-bell-R': K((0, 1, 0), at=(-.035, 0, 0)), 'swing-bell-L': K((0, 1, 0), at=(.035, 0, 0)),
+-    'goblet-dumbbell': G('dumbbell', UPRIGHT, (0, -.055, 0)), 'cup-dumbbell': G('dumbbell', UPRIGHT, (-.052, -.055, 0)),
++    'goblet-dumbbell': G('dumbbell', UPRIGHT, (0, -.055, 0)), 'hang-dumbbell': G('dumbbell', UPRIGHT, (0, -.085, 0)), 'cup-dumbbell': G('dumbbell', UPRIGHT, (-.052, -.055, 0)),
+     'goblet-kettlebell': K((0, -1, 0), at=(0, .035, 0)), 'goblet-kettlebell-up': K((0, 1, 0), at=(0, -.075, 0)),
+     'plate-turn': G('plate', None, (-.185, 0, 0)), 'pinch-plate': G('plate', None, (0, .215, 0)), 'plate-front': G('plate'), 'plate-flat': G('plate', [[1, 0, 0], [0, 0, 1], [0, -1, 0]]), 'plate-side': G('plate', [[0, 0, 1], [0, 1, 0], [-1, 0, 0]]),
+     'backpack': lambda: shapes.make(lambda m: (shapes.rounded_box(m, [0, -.27, 0], [.30, .40, .17], .06, 0x46617F), shapes.rounded_box(m, [0, -.33, .095], [.22, .20, .05], .025, 0x3A516B), shapes.tube(m, [-.05, -.07, 0], [-.05, 0, 0], .010, 0x2B2F36), shapes.tube(m, [.05, -.07, 0], [.05, 0, 0], .010, 0x2B2F36), shapes.tube(m, [-.10, 0, 0], [.10, 0, 0], .012, 0x2B2F36))),
+--- a/motions/rig.py	2027-01-01 06:42:58.885356322 +0100
++++ b/motions/rig.py	2027-01-01 09:44:23.855574959 +0100
+@@ -32,6 +32,7 @@
+             self.at['shoulder' + k] = p(.081, .795, -.039) if f else p(.106, .782, -.029)
+             self.at['elbow' + k] = p(.132, .646, -.035) if f else p(.162, .641, -.032)
+             self.at['wrist' + k] = p(.184, .541, 0) if f else p(.212, .52, -.004)
++            if '-mix-' in name: self.open = k == 'R'      # la destra aperta, la sinistra chiusa
+             along = np.array([s * (.38 if self.open else .43 if f else .35), -1, .12 if self.open else .1])
+             along /= np.linalg.norm(along)
+             side = np.cross(along, [0, 0, -1 if self.open else 1]); side /= np.linalg.norm(side)
+--- a/motions/sets/a_squat.py	2027-01-01 06:42:58.885356322 +0100
++++ b/motions/sets/a_squat.py	2027-01-01 09:44:23.855971369 +0100
+@@ -52,7 +52,7 @@
+ def placed_wedge(g, x): z = g.at('ankleR')[2]; g.box([x, .022, z - .02], [.16, .044, .12], 0x1F2328, .006)
+ ex('Heel Elevated Dumbbell Front Squat', 'q g.65 ad.4 co.4', [UP, dict(drop=.265, lean=15)], 4.0, LOWER, {**FS, 'fp': 12, 'fy': .008}, prop='dumbbell', held='LR', af='c', load=.3, gear=wedge)
+ G = {**FEET, **GOBLET}
+-ex('Dumbbell Goblet Squat', 'q g.85 ad.5 co.35', [UP, dict(drop=.258, lean=24)], 4.0, LOWER, G, prop='goblet-dumbbell', arm='ik', af='c', load=.3)
++ex('Dumbbell Goblet Squat', 'q g.85 ad.5 co.35', [UP, dict(drop=.245, lean=24)], 4.0, LOWER, {**FEET, 'fw': .125, 'fo': 20, 'kn': (.5, 0, 1), 'h': (-.110, -.62, .10), 'th': (0, 0, 1), 'el': (1, 0, -.4)}, prop='hang-dumbbell', rig='palm', arm='ik', af='w', load=.3)
+ ex('Kettlebell Goblet Squat', 'q g.85 ad.5 co.35', [UP, dict(drop=.258, lean=24)], 4.0, LOWER, G, prop='goblet-kettlebell', arm='ik', af='c', load=.3)
+ PRY = {**G, 'fw': .125, 'fo': 25, 'kn': (.55, 0, 1), 'drop': .272, 'lean': 22}
+ ex('Goblet Squat Prying Hold', 'ad g.8 q.7 hf.4', [dict(hip=(-.035, 0, 0), side=-5, pside=2), dict(hip=(.035, 0, 0), side=5, pside=-2)], 4.0, HOLD, PRY, prop='goblet-kettlebell', arm='ik', af='c', load=.3)
+--- a/motions/sets/k_rows.py	2027-01-01 06:42:58.887097082 +0100
++++ b/motions/sets/k_rows.py	2027-01-01 09:44:23.859464308 +0100
+@@ -34,7 +34,7 @@
+     q = g.at('kneeR'); c = g.pad(('shinR',), UP_, (.30, 1.16, .08), centre=V(q[0] - .03, 0, .26 * g.S)); g.beam(c - V(0, .10, .42), c - V(0, .10, -.42), .06, .05); g.feet(c, c[2] - .42, c[2] + .42)
+ KB_ = {'hip': (0, .895, 0), 'lean': 76, 'legs': 0}
+ def benchrow(name, prop, m=RM): ex(name, m, [dict(hL=(.205, .378, .50), twist=3), dict(hL=(.215, .770, .20), twist=-5)], 3.2, REP, {'hip': (0, .895, 0), 'lean': 84, 'fwL': .115, 'foL': 12, 'fzL': -.02, 'knL': (.2, 0, 1), 'hfR': -2, 'kbR': 88, 'haR': 0, 'apR': 62, 'hR': (.19, .475, .50), 'thR': (-1, 0, .2), 'elR': (.4, 0, -1), 'thL': (0, 0, 1), 'elL': (.25, .6, -1), 'nod': -14}, prop=prop, held='L', legR='fk', lf='w', gear=knee_bench, camera=(-1, .24, .6), **WH)
+-benchrow('Dumbbell Single Arm Row', 'dumbbell'); benchrow('Kettlebell Single Arm Row', 'kettlebell')
++benchrow('Dumbbell Single Arm Row', 'dumbbell'); ALL[-1]['rig'] = 'mix'; ALL[-1]['spec']['modes'].update(armR='flat'); [ALL[-1]['spec']['base'].update({'hR': (.175, .433, .545), 'hyR': 4, 'lean': 81, 'elR': (.5, 0, -1)})]; benchrow('Kettlebell Single Arm Row', 'kettlebell')
+ STAG = {'fw': .062, 'fo': 6, 'fzR': .27, 'fzL': -.33, 'fpL': 30, 'kn': (.1, 0, 1), 'drop': .115, 'lean': 58, 'nod': -12, 'hR': (-.06, -.545, .02), 'thR': (-1, 0, .1), 'elR': (.8, 0, -.6), 'thL': (0, 0, 1), 'elL': (.25, .6, -1)}
+ def stagrow(name, prop='dumbbell', m=RM, lo=(.02, -.62, .02), hi=(.045, -.21, -.24), base={}, **kw): ex(name, m, [dict(hL=lo, twist=4), dict(hL=hi, twist=-7)], 3.2, REP, {**STAG, **base}, **{'prop': prop, 'held': 'L' if prop else None, 'root': 'high', 'arm': 'ik', 'rig': 'grip', 'camera': (-1, .22, .7), **kw})
+ stagrow('Dumbbell Row Unilateral'); stagrow('Kettlebell Row (Single)', 'kettlebell')
+--- a/motions/sets/m_core.py	2027-01-01 06:42:58.887097082 +0100
++++ b/motions/sets/m_core.py	2027-01-01 09:44:23.858068424 +0100
+@@ -13,7 +13,7 @@
+ # --- on the back. The hips stay in place, the body rests on the floor
+ FL = dict(root='rest', af='c', on=('pelvis', 'chest'), camera=(1, .24, .5)); FEET = dict(fw=.062, fo=5, kn=(.06, 1, 0), hip=(0, 0, -.60))
+ def floor(name, m, keys, sec, times, base, gear=matf(), **kw): ex(name, m, keys, sec, times, {'lean': -90, 'nod': 4, **base}, **{**FL, 'gear': gear, **kw})
+-floor('Crunches', 'co ob.3', [dict(bend=0), dict(bend=40, lean=-86, nod=12)], 2.8, REP, {**FEET, **HEAD}); UPS = [dict(bend=0), dict(bend=34, lean=-74, nod=14), dict(bend=16, lean=-22, nod=4)]; UPT = [(0, 0), (.05, 0), (.22, 1), (.46, 2), (.54, 2), (.76, 1), (.95, 0), (1, 0)]
++floor('Crunches', 'co ob.3', [dict(bend=0), dict(bend=24, lean=-89, nod=8)], 2.8, REP, {**FEET, **HEAD}); UPS = [dict(bend=0), dict(bend=34, lean=-74, nod=14), dict(bend=16, lean=-22, nod=4)]; UPT = [(0, 0), (.05, 0), (.22, 1), (.46, 2), (.54, 2), (.76, 1), (.95, 0), (1, 0)]
+ CROSS = dict(u=(.30, -.65, .75), el=(1, -.5, .1), eb=122, tw=60)
+ floor('Sit-Up', CO, UPS, 3.4, UPT, {**FEET, **HEAD}); floor('Dumbbell Situp', CO, UPS, 3.4, UPT, {**FEET, 'h': (-.130, -.12, .20), 'th': (.1, 1, .15), 'el': (.6, -1, -.1)}, prop='goblet-dumbbell', arm='ik')
+ floor('Press Sit-Up', CO + ' ch.5 tr.5 fd.5', [dict(bend=0, u=(.0, -.05, 1), eb=8), dict(bend=30, lean=-74, nod=14, u=(.0, .15, 1), eb=8), dict(bend=8, lean=-12, u=(.02, 1, .10), eb=8)], 3.8, UPT, {**FEET, 'el': (1, -.1, .1), 'tw': 90}, prop='bar-light', rig='grip')
+@@ -74,7 +74,7 @@
+ HIPR = dict(uR=(.62, -1, -.35), elR=(1, 0, -.5), ebR=92, twR=120)
+ def sidep(name, m, keys, sec=4.0, times=HOLD, base={}, **kw): ex(name, m, keys, sec, times, {'pside': TILT, **SP, **base}, **{**SPK, **kw})
+ HIPT = dict(uR=(.55, -1, .05), elR=(1, .2, .3), ebR=88, twR=130)       # in the axes of the trunk
+-sidep('Elbow Side Plank', 'ob co.9 g.4 ab.5', [dict(), dict(side=-1.5)], base=dict(uR=(.0, 1, .02), elR=(1, 0, -.2), ebR=5, twR=90)); UPARM = dict(uR=(.0, 1, .02), elR=(1, 0, -.2), ebR=5, twR=90)
++sidep('Elbow Side Plank', 'ob co.9 g.4 ab.5', [dict(), dict(side=-1.5)], base=dict(uR=(.0, 1, .02), elR=(1, 0, -.2), ebR=5, twR=90, haR=-5.5)); UPARM = dict(uR=(.0, 1, .02), elR=(1, 0, -.2), ebR=5, twR=90)
+ sidep('Dumbbell Side Plank', 'ob co.9 sd.4 ab.5 g.4', [dict(), dict(side=-1.5)], base=UPARM, prop='dumbbell', held='R'); sidep('Side Plank Lateral Raise', 'ob co.9 sd.8 ab.5', [dict(uR=(.95, -.22, .22), elR=(0, .3, -1)), dict(uR=(.04, 1, .10), elR=(.3, 0, -1))], 3.2, REP, dict(ebR=8, twR=92), prop='dumbbell-small', held='R')
+ def copen(g): q = g.at('ankleR'); (g.slab([q[0] + .02, q[1] - .055, 0], UP_, (.42, 1.0, .08)), [(g.beam([q[0] + .02, 0, z], [q[0] + .02, q[1] - .12, z], .06), g.box([q[0] + .02, .02, z], [.42, .04, .06])) for z in (-.36, .36)])
+ ex('Copenhagen Plank', 'ad ob.8 co.7 g.3', [dict(pside=95, side=-21, haL=2, haR=-2), dict(pside=87, side=0, haL=1, haR=1)], 3.6, REP, {**SP, 'pin': (.64, .575, 0), 'hfL': 30, 'kbL': 60, **{**UPARM}}, root='pin', at='ankleR', leg='fk', camera=(.25, .22, 1), gear=copen)
+--- a/motions/sets/n_power.py	2027-01-01 06:42:58.887097082 +0100
++++ b/motions/sets/n_power.py	2027-01-01 09:44:23.858444387 +0100
+@@ -64,7 +64,61 @@
+ UPJ = dict(hip=(0, 1.215, -.015), fy=.19, fp=36, h=(.06, .58, .14), el=(1, -.2, .3), th=(-1, .1, 0)); STAND = dict(hip=(0, .950, -.015), lean=2, h=(.06, -.56, .12)); TAKE = dict(hip=(0, .74, -.14), lean=30, h=(.12, -.40, .22), th=(-.6, .3, .8)); LAND = dict(hip=(0, .82, -.10), lean=22, h=(.12, -.10, .42))
+ BU = dict(fw=.075, fo=8, kn=(.2, 0, 1), th=(0, .2, 1), el=(.6, -.2, -.9), hw=(.19, 0, .30)); BK = dict(root='fix', arm='mix', palm=True, rig='palm-flat', fast=True, camera=(1, .20, .55))
+ BM = 'q ch.8 fd.7 co.7 tr.6 g.7 ca.4'
+-seq('Burpee', BM, [(0, STAND), (.13, sq()), (.215, AIR), (.29, PL), (.39, LOWP), (.50, PL), (.575, AIR), (.65, sq()), (.745, TAKE), (.80, {**UPJ, 'hip': (0, 1.045, -.02), 'fy': .02, 'fp': 32, 'lean': 4, 'h': (.05, .20, .40)}), (.85, UPJ), (.93, {**LAND, 'th': (-.6, .3, .8)})], 4.4, BU, **BK)
++# >>> burpee
++def _bp():
++    N_ = dict(th=(0, 0, 1), el=(.3, 0, -1))
++    A = dict(hip=(0, .950, -.015), lean=2, h=(.05, -.58, .03), **N_)
++    down = dict(hip=(0, .70, -.24), lean=48, bend=6, h=(.03, -.56, .22), fp=6, nod=-10, **N_)
++    S_ = dict(hip=(0, .500, -.27), lean=82, bend=6, fp=26, fl=1, nod=-16, kn=(.45, .2, 1))
++    S2 = {**S_, 'hip': (0, .545, -.215), 'lean': 86, 'fp': 36}
++    AIRB = dict(hip=(0, .560, -.20), lean=90, fp=50, fz=-.52, fy=.13, fl=1, nod=-16, kn=(.25, .0, 1))
++    P0 = dict(hip=(0, .395, -.195), lean=78, fp=60, fz=-1.045, fl=1, nod=-12, kn=(.05, -.3, 1)); P1 = {**P0, 'hip': (0, .410, -.195)}
++    L0 = dict(hip=(0, .215, -.150), lean=89, fp=64, fz=-1.045, fl=1, nod=-16, kn=(.05, -.3, 1), el=(.6, .1, -.9))
++    P2 = {**P1, 'hip': (0, .440, -.205), 'lean': 80, 'kn': (.1, -.2, 1)}
++    up = dict(hip=(0, .70, -.20), lean=42, bend=4, h=(.10, -.50, -.14), fp=8, nod=-8, th=(0, -.2, 1), el=(.35, .1, -1))
++    off = dict(hip=(0, 1.020, .0), lean=3, fp=32, h=(.02, .18, .50), th=(0, 1, -.2), el=(.6, -1, .1))
++    top = dict(hip=(0, 1.215, .0), lean=0, fy=.19, fp=44, h=(.01, .60, .06), th=(0, .15, -1), el=(1, -.2, .6), sh=(0, .03, 0), kn=(.1, 0, 1))
++    land = dict(hip=(0, 1.005, -.01), lean=5, fp=24, h=(.04, .26, .46), th=(0, 1, -.3), el=(.6, -1, .1))
++    soft = dict(hip=(0, .835, -.11), lean=20, fp=3, h=(.06, -.40, .32), th=(0, .6, 1), el=(.4, -.6, -1))
++    T = 4.3; k = [(0, A), (.10, A), (.38, down), (.66, S_), (.78, S2), (.93, AIRB), (1.09, P0), (1.24, P1), (1.62, L0), (1.74, L0), (2.10, P1), (2.22, P2), (2.38, AIRB), (2.54, S2), (2.66, S_), (2.92, up), (3.08, off), (3.27, top), (3.46, land), (3.64, soft), (4.02, A)]
++    return [(x / T, q) for x, q in k], T
++# >>> burpee
++def _bp():
++    N_ = dict(th=(0, 0, 1), el=(.3, 0, -1))
++    A = dict(hip=(0, .950, -.015), lean=2, h=(.05, -.58, .03), **N_)
++    down = dict(hip=(0, .70, -.24), lean=48, bend=6, h=(.03, -.56, .22), fp=6, nod=-10, **N_)
++    S_ = dict(hip=(0, .500, -.27), lean=82, bend=6, fp=26, fl=1, nod=-16, kn=(.45, .2, 1))
++    S2 = {**S_, 'hip': (0, .545, -.215), 'lean': 86, 'fp': 36}
++    AIRB = dict(hip=(0, .560, -.20), lean=90, fp=50, fz=-.52, fy=.13, fl=1, nod=-16, kn=(.25, .0, 1))
++    P0 = dict(hip=(0, .395, -.195), lean=78, fp=60, fz=-1.045, fl=1, nod=-12, kn=(.05, -.3, 1)); P1 = {**P0, 'hip': (0, .410, -.195)}
++    L0 = dict(hip=(0, .215, -.150), lean=89, fp=64, fz=-1.045, fl=1, nod=-16, kn=(.05, -.3, 1), el=(.6, .1, -.9))
++    P2 = {**P1, 'hip': (0, .440, -.205), 'lean': 80, 'kn': (.1, -.2, 1)}
++    up = dict(hip=(0, .70, -.20), lean=42, bend=4, h=(.10, -.50, -.14), fp=8, nod=-8, th=(0, -.2, 1), el=(.35, .1, -1))
++    off = dict(hip=(0, 1.032, .0), lean=3, fp=34, h=(.01, .26, .56), th=(0, 1, -.45), el=(.6, -1, .1))
++    top = dict(hip=(0, 1.243, .0), lean=0, fy=.19, fp=44, h=(.01, .60, .06), th=(0, .15, -1), el=(1, -.2, .6), sh=(0, .03, 0), kn=(.1, 0, 1))
++    land = dict(hip=(0, 1.005, -.01), lean=5, fp=24, h=(.03, .24, .56), th=(0, 1, -.4), el=(.6, -1, .1))
++    soft = dict(hip=(0, .835, -.11), lean=20, fp=3, h=(.05, -.46, .36), th=(0, .75, 1), el=(.35, -.5, -1))
++    T = 4.3; k = [(0, A), (.10, A), (.38, down), (.66, S_), (.78, S2), (.93, AIRB), (1.09, P0), (1.24, P1), (1.62, L0), (1.74, L0), (2.10, P1), (2.22, P2), (2.38, AIRB), (2.54, S2), (2.66, S_), (2.92, up), (3.08, off), (3.27, top), (3.46, land), (3.64, soft), (4.02, A)]
++    return [(x / T, q) for x, q in k], T
++# >>> burpee
++def _bp():
++    N_ = dict(th=(0, 0, 1), el=(.3, 0, -1))
++    A = dict(hip=(0, .950, -.015), lean=2, h=(.05, -.58, .03), **N_)
++    down = dict(hip=(0, .70, -.24), lean=48, bend=6, h=(.03, -.56, .22), fp=6, nod=-10, **N_)
++    S_ = dict(hip=(0, .500, -.27), lean=82, bend=6, fp=26, fl=1, nod=-16, kn=(.45, .2, 1))
++    S2 = {**S_, 'hip': (0, .545, -.215), 'lean': 86, 'fp': 36}
++    AIRB = dict(hip=(0, .560, -.20), lean=90, fp=50, fz=-.52, fy=.13, fl=1, nod=-16, kn=(.25, .0, 1))
++    P0 = dict(hip=(0, .395, -.195), lean=78, fp=60, fz=-1.045, fl=1, nod=-12, kn=(.05, -.3, 1)); P1 = {**P0, 'hip': (0, .410, -.195)}
++    L0 = dict(hip=(0, .215, -.150), lean=89, fp=64, fz=-1.045, fl=1, nod=-16, kn=(.05, -.3, 1), el=(.6, .1, -.9))
++    P2 = {**P1, 'hip': (0, .440, -.205), 'lean': 80, 'kn': (.1, -.2, 1)}
++    up = dict(hip=(0, .70, -.20), lean=42, bend=4, h=(.10, -.50, -.14), fp=8, nod=-8, th=(0, -.2, 1), el=(.35, .1, -1))
++    off = dict(hip=(0, 1.032, .0), lean=3, fp=34, h=(.01, .26, .56), th=(0, 1, -.45), el=(.6, -1, .1))
++    top = dict(hip=(0, 1.243, .0), lean=0, fy=.19, fp=44, h=(.01, .60, .06), th=(0, .15, -1), el=(1, -.2, .6), sh=(0, .03, 0), kn=(.1, 0, 1))
++    land = dict(hip=(0, 1.005, -.01), lean=5, fp=24, h=(.03, .24, .56), th=(0, 1, -.4), el=(.6, -1, .1))
++    soft = dict(hip=(0, .835, -.11), lean=20, fp=3, h=(.05, -.46, .36), th=(0, .75, 1), el=(.35, -.5, -1))
++    T = 4.47; k = [(0, A), (.10, A), (.38, down), (.66, S_), (.78, S2), (.93, AIRB), (1.09, P0), (1.24, P1), (1.62, L0), (1.74, L0), (2.10, P1), (2.22, P2), (2.38, AIRB), (2.54, S2), (2.66, S_), (3.02, up), (3.22, off), (3.42, top), (3.62, land), (3.81, soft), (4.20, A)]
++    return [(x / T, q) for x, q in k], T
++seq('Burpee', BM, *_bp(), BU, **BK); ALL[-1]['spec']['flow'] = 'liscio'
+ seq('Squat Thrusts', 'q co.8 fd.6 g.6 ca.4', [(0, STAND), (.20, sq()), (.32, AIR), (.43, PL), (.53, PL), (.64, AIR), (.76, sq())], 2.8, BU, **BK)
+ # with dumbbells
+ GP = dict(root='fix', arm='mix', rig='grip', prop='dumbbell', held='LR', fast=True, camera=(1, .20, .55)); GB = {**BU, 'th': (0, 0, 1), 'hw': (.19, .062, .30)}
+@@ -120,7 +174,7 @@
+ def rope(g):
+     n = g.n - 1; N = 12; hs = lambda i: (g.grip('L', i), g.grip('R', i)); 
+     def pt(i, j):
+-        a, b = hs(i); th = 2 * np.pi * i / n; s = np.sin(np.pi * j / N) ** .55; m = a + (b - a) * j / N + (b - a) / np.linalg.norm(b - a) * -.13 * np.sin(2 * np.pi * j / N); R = .5 * (a[1] + b[1]) - .012; return m + V(0, -np.cos(th) * (R if np.cos(th) > 0 else R * 1.03), np.sin(th) * R * 1.0) * s
++        a, b = hs(i); th = 2 * np.pi * i / n; s = np.sin(np.pi * j / N) ** .55; m = a + (b - a) * j / N + (b - a) / np.linalg.norm(b - a) * -.13 * np.sin(2 * np.pi * j / N); R = .5 * (a[1] + b[1]) - .012; back = .5 * sum(g.at('ankle' + k, i)[2] for k in 'LR') + .07 - m[2]; return m + V(0, 0, back * max(0, np.cos(th)) ** 2 * s) + V(0, -np.cos(th) * (R if np.cos(th) > 0 else R * 1.03), -np.sin(th) * R * 1.0) * s
+     for j in range(N): g.move(0, .009, .009, 0x2B2F36, lambda i, j=j: pt(i, j), lambda i, j=j: pt(i, j + 1))
+     for k in 'LR': g.handle(k, .075, 0xC2553F, .014)
+ jump('Jump Rope', [(0, fly(.085, fp=34, u=(.42, -1, .12), eb=66)), (.5, dict(drop=.016, lean=1, fp=7))], .56, 'ca q.5 fa.5 co.3', dict(u=(.42, -1, .12), el=(.2, 0, -1), eb=66, tw=20, fw=.045), rig='grip', gear=rope, camera=(.75, .16, 1))
