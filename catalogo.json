@@ -39,6 +39,19 @@
   "creato": "2026-12-31"
  },
  {
+  "id": "barbell-deadlift",
+  "esercizio": "barbell-deadlift",
+  "nome": "Barbell Deadlift",
+  "sesso": "male",
+  "muscoli": [
+   "Glutei",
+   "Femorali",
+   "Lombari"
+  ],
+  "secondi": 8.4,
+  "creato": "2027-01-01"
+ },
+ {
   "id": "barbell-hip-thrust",
   "esercizio": "barbell-hip-thrust",
   "nome": "Barbell Hip Thrust",
@@ -91,6 +104,32 @@
   "creato": "2026-12-30"
  },
  {
+  "id": "bodyweight-step-up",
+  "esercizio": "bodyweight-step-up",
+  "nome": "Bodyweight Step-Up",
+  "sesso": "male",
+  "muscoli": [
+   "Quadricipiti",
+   "Glutei",
+   "Femorali"
+  ],
+  "secondi": 11.2,
+  "creato": "2027-01-01"
+ },
+ {
+  "id": "burpee",
+  "esercizio": "burpee",
+  "nome": "Burpee",
+  "sesso": "male",
+  "muscoli": [
+   "Quadricipiti",
+   "Pettorali",
+   "Deltoide anteriore"
+  ],
+  "secondi": 8.8,
+  "creato": "2027-01-01"
+ },
+ {
   "id": "cat-camel",
   "esercizio": "cat-camel",
   "nome": "Cat-Camel",
@@ -115,6 +154,19 @@
   ],
   "secondi": 11.2,
   "creato": "2026-12-31"
+ },
+ {
+  "id": "dumbbell-bench-press",
+  "esercizio": "dumbbell-bench-press",
+  "nome": "Dumbbell Bench Press",
+  "sesso": "male",
+  "muscoli": [
+   "Pettorali",
+   "Deltoide anteriore",
+   "Tricipiti"
+  ],
+  "secondi": 10.2,
+  "creato": "2027-01-01"
  },
  {
   "id": "dumbbell-curl",
@@ -207,6 +259,17 @@
   "creato": "2026-12-30"
  },
  {
+  "id": "machine-leg-extension",
+  "esercizio": "machine-leg-extension",
+  "nome": "Leg Extension",
+  "sesso": "male",
+  "muscoli": [
+   "Quadricipiti"
+  ],
+  "secondi": 10.2,
+  "creato": "2027-01-01"
+ },
+ {
   "id": "push-up",
   "esercizio": "push-up",
   "nome": "Push-Up",
@@ -244,6 +307,45 @@
   ],
   "secondi": 9.6,
   "creato": "2026-12-31"
+ },
+ {
+  "id": "elbow-side-plank",
+  "esercizio": "elbow-side-plank",
+  "nome": "Side Plank",
+  "sesso": "male",
+  "muscoli": [
+   "Obliqui",
+   "Core",
+   "Abduttori"
+  ],
+  "secondi": 8.0,
+  "creato": "2027-01-01"
+ },
+ {
+  "id": "dumbbell-single-arm-row",
+  "esercizio": "dumbbell-single-arm-row",
+  "nome": "Single-Arm Dumbbell Row",
+  "sesso": "male",
+  "muscoli": [
+   "Dorso alto",
+   "Gran dorsale",
+   "Deltoide posteriore"
+  ],
+  "secondi": 9.6,
+  "creato": "2027-01-01"
+ },
+ {
+  "id": "single-leg-balance",
+  "esercizio": "single-leg-balance",
+  "nome": "Single-Leg Balance",
+  "sesso": "male",
+  "muscoli": [
+   "Glutei",
+   "Polpacci",
+   "Abduttori"
+  ],
+  "secondi": 8.0,
+  "creato": "2027-01-01"
  },
  {
   "id": "spacewheel-romanian-deadlift",
