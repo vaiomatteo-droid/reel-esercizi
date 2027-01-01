@@ -13,6 +13,30 @@
   "creato": "2026-12-30"
  },
  {
+  "id": "band-external-rotation",
+  "esercizio": "band-external-rotation",
+  "nome": "Band Shoulder External Rotation",
+  "sesso": "male",
+  "muscoli": [
+   "Deltoide posteriore",
+   "Dorso alto"
+  ],
+  "secondi": 9.0,
+  "creato": "2027-01-01"
+ },
+ {
+  "id": "banded-clamshell",
+  "esercizio": "banded-clamshell",
+  "nome": "Banded Clamshell",
+  "sesso": "male",
+  "muscoli": [
+   "Abduttori",
+   "Glutei"
+  ],
+  "secondi": 9.0,
+  "creato": "2027-01-01"
+ },
+ {
   "id": "barbell-squat",
   "esercizio": "barbell-squat",
   "nome": "Barbell Back Squat",
@@ -143,6 +167,18 @@
   "creato": "2026-12-30"
  },
  {
+  "id": "crunches",
+  "esercizio": "crunches",
+  "nome": "Crunch",
+  "sesso": "male",
+  "muscoli": [
+   "Core",
+   "Obliqui"
+  ],
+  "secondi": 11.2,
+  "creato": "2027-01-01"
+ },
+ {
   "id": "dead-bug",
   "esercizio": "dead-bug",
   "nome": "Dead Bug",
@@ -179,6 +215,31 @@
   ],
   "secondi": 10.2,
   "creato": "2026-12-30"
+ },
+ {
+  "id": "dumbbell-goblet-squat",
+  "esercizio": "dumbbell-goblet-squat",
+  "nome": "Dumbbell Goblet Squat",
+  "sesso": "male",
+  "muscoli": [
+   "Quadricipiti",
+   "Glutei",
+   "Adduttori"
+  ],
+  "secondi": 8.0,
+  "creato": "2027-01-01"
+ },
+ {
+  "id": "dumbbell-hammer-curl",
+  "esercizio": "dumbbell-hammer-curl",
+  "nome": "Dumbbell Hammer Curl",
+  "sesso": "male",
+  "muscoli": [
+   "Bicipiti",
+   "Avambracci"
+  ],
+  "secondi": 9.6,
+  "creato": "2027-01-01"
  },
  {
   "id": "dumbbell-lateral-raise",
@@ -233,6 +294,19 @@
   "creato": "2026-12-30"
  },
  {
+  "id": "jump-rope",
+  "esercizio": "jump-rope",
+  "nome": "Jump Rope",
+  "sesso": "male",
+  "muscoli": [
+   "Polpacci",
+   "Quadricipiti",
+   "Avambracci"
+  ],
+  "secondi": 10.2,
+  "creato": "2027-01-01"
+ },
+ {
   "id": "kettlebell-farmers-carry",
   "esercizio": "kettlebell-farmers-carry",
   "nome": "Kettlebell Farmer's Carry",
@@ -265,6 +339,32 @@
   "sesso": "male",
   "muscoli": [
    "Quadricipiti"
+  ],
+  "secondi": 10.2,
+  "creato": "2027-01-01"
+ },
+ {
+  "id": "machine-chest-press",
+  "esercizio": "machine-chest-press",
+  "nome": "Machine Chest Press",
+  "sesso": "male",
+  "muscoli": [
+   "Pettorali",
+   "Deltoide anteriore",
+   "Tricipiti"
+  ],
+  "secondi": 10.2,
+  "creato": "2027-01-01"
+ },
+ {
+  "id": "pull-ups",
+  "esercizio": "pull-ups",
+  "nome": "Pull-Up",
+  "sesso": "male",
+  "muscoli": [
+   "Gran dorsale",
+   "Dorso alto",
+   "Bicipiti"
   ],
   "secondi": 10.2,
   "creato": "2027-01-01"
