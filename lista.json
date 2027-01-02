@@ -39,7 +39,7 @@
  {"giorno": 4, "id": "seated-leg-curl", "nome": "Seated Leg Curl", "gruppo": "Gambe"},
  {"giorno": 4, "id": "barbell-bent-over-row", "nome": "Barbell Bent-Over Row", "gruppo": "Schiena"},
  {"giorno": 4, "id": "barbell-overhead-press", "nome": "Standing Barbell Overhead Press", "gruppo": "Spalle"},
- {"giorno": 5, "id": "open-book-rotation", "nome": "Open Book Thoracic Rotation", "gruppo": "Mobilità ed equilibrio"},
+ {"giorno": 5, "id": "open-book-rotation", "nome": "Open Book Thoracic Rotation", "gruppo": "Mobilità ed equilibrio", "giro": -30},
  {"giorno": 5, "id": "cable-pallof-press", "nome": "Cable Pallof Press", "gruppo": "Core"},
  {"giorno": 5, "id": "dumbbell-bulgarian-split-squat", "nome": "Dumbbell Bulgarian Split Squat", "gruppo": "Gambe"},
  {"giorno": 5, "id": "kettlebell-swing", "nome": "Kettlebell Swing", "gruppo": "Glutei e catena posteriore"},

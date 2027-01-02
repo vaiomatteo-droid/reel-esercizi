@@ -115,6 +115,32 @@
   "creato": "2026-12-31"
  },
  {
+  "id": "bench-dips",
+  "esercizio": "bench-dips",
+  "nome": "Bench Dip",
+  "sesso": "male",
+  "muscoli": [
+   "Tricipiti",
+   "Deltoide anteriore",
+   "Pettorali"
+  ],
+  "secondi": 9.6,
+  "creato": "2027-01-02"
+ },
+ {
+  "id": "dumbbell-rear-delt-fly",
+  "esercizio": "dumbbell-rear-delt-fly",
+  "nome": "Bent-Over Dumbbell Rear Delt Fly",
+  "sesso": "male",
+  "muscoli": [
+   "Deltoide posteriore",
+   "Dorso alto",
+   "Trapezio"
+  ],
+  "secondi": 9.6,
+  "creato": "2027-01-02"
+ },
+ {
   "id": "bird-dog",
   "esercizio": "bird-dog",
   "nome": "Bird Dog",
@@ -152,6 +178,19 @@
   ],
   "secondi": 11.2,
   "creato": "2027-01-01"
+ },
+ {
+  "id": "box-jump",
+  "esercizio": "box-jump",
+  "nome": "Box Jump",
+  "sesso": "male",
+  "muscoli": [
+   "Quadricipiti",
+   "Glutei",
+   "Polpacci"
+  ],
+  "secondi": 9.6,
+  "creato": "2027-01-02"
  },
  {
   "id": "burpee",
@@ -333,6 +372,19 @@
   "creato": "2026-12-30"
  },
  {
+  "id": "incline-push-up",
+  "esercizio": "incline-push-up",
+  "nome": "Incline Push-Up",
+  "sesso": "male",
+  "muscoli": [
+   "Pettorali",
+   "Tricipiti",
+   "Deltoide anteriore"
+  ],
+  "secondi": 9.0,
+  "creato": "2027-01-02"
+ },
+ {
   "id": "jump-rope",
   "esercizio": "jump-rope",
   "nome": "Jump Rope",
@@ -407,6 +459,32 @@
   ],
   "secondi": 10.2,
   "creato": "2027-01-01"
+ },
+ {
+  "id": "mountain-climber",
+  "esercizio": "mountain-climber",
+  "nome": "Mountain Climber",
+  "sesso": "male",
+  "muscoli": [
+   "Core",
+   "Flessori dell’anca",
+   "Deltoide anteriore"
+  ],
+  "secondi": 9.6,
+  "creato": "2027-01-02"
+ },
+ {
+  "id": "open-book-rotation",
+  "esercizio": "open-book-rotation",
+  "nome": "Open Book Thoracic Rotation",
+  "sesso": "male",
+  "muscoli": [
+   "Obliqui",
+   "Dorso alto",
+   "Pettorali"
+  ],
+  "secondi": 12.8,
+  "creato": "2027-01-02"
  },
  {
   "id": "pull-ups",
@@ -512,6 +590,19 @@
   "creato": "2027-01-01"
  },
  {
+  "id": "single-leg-glute-bridge",
+  "esercizio": "single-leg-glute-bridge",
+  "nome": "Single-Leg Glute Bridge",
+  "sesso": "male",
+  "muscoli": [
+   "Glutei",
+   "Femorali",
+   "Core"
+  ],
+  "secondi": 9.6,
+  "creato": "2027-01-02"
+ },
+ {
   "id": "spacewheel-romanian-deadlift",
   "esercizio": "spacewheel-romanian-deadlift",
   "nome": "Spacewheel Romanian Deadlift",
@@ -590,6 +681,19 @@
   "creato": "2027-01-02"
  },
  {
+  "id": "suspension-row",
+  "esercizio": "suspension-row",
+  "nome": "Suspension Row",
+  "sesso": "male",
+  "muscoli": [
+   "Dorso alto",
+   "Gran dorsale",
+   "Deltoide posteriore"
+  ],
+  "secondi": 9.6,
+  "creato": "2027-01-02"
+ },
+ {
   "id": "cable-rope-pushdown",
   "esercizio": "cable-rope-pushdown",
   "nome": "Triceps Pushdown (Rope)",
@@ -600,5 +704,18 @@
   ],
   "secondi": 9.0,
   "creato": "2026-12-31"
+ },
+ {
+  "id": "wall-sit",
+  "esercizio": "wall-sit",
+  "nome": "Wall Sit",
+  "sesso": "male",
+  "muscoli": [
+   "Quadricipiti",
+   "Glutei",
+   "Adduttori"
+  ],
+  "secondi": 8.0,
+  "creato": "2027-01-02"
  }
 ]
