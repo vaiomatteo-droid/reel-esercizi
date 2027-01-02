@@ -2,7 +2,7 @@
 
 Video verticali (720 × 1280, circa 10 secondi) degli esercizi, in stile studio, con i muscoli che si accendono. La pagina `index.html` li mostra tutti.
 
-I movimenti vengono dalla libreria 3D [esercizi-3d](https://github.com/vaiomatteo-droid/esercizi-3d), che da qui viene **solo letta**: non si modifica mai per fare un video. Sono scritti in codice, non ripresi da persone reali: vanno controllati prima di usarli con un cliente.
+I movimenti vengono dalla libreria 3D [esercizi-3d](https://github.com/vaiomatteo-droid/esercizi-3d), che da qui viene **solo letta**: non si modifica mai per fare un video. Lo strumento usa sempre la versione del 31 dicembre 2026 (`VERSIONE` in `strumento/crea.py`), perché quelle dopo cambiano la grafica del corpo. Sono scritti in codice, non ripresi da persone reali: vanno controllati prima di usarli con un cliente.
 
 ## Il corpo
 

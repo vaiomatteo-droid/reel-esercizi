@@ -17,6 +17,7 @@ from pathlib import Path
 
 QUI = Path(__file__).resolve().parent; REPO = QUI.parent; LIB = REPO / '.libreria'; PORTA = 5317
 FONTE = 'https://github.com/vaiomatteo-droid/esercizi-3d'
+VERSIONE = 'e453347b5466b1760a40a252d28246f7060cd98b'      # esercizi-3d al 31 dicembre 2026: le versioni dopo cambiano la grafica del corpo e qui il corpo non si vede piu'
 MUSCOLI = {'Abductors': 'Abduttori', 'Adductors': 'Adduttori', 'Biceps': 'Bicipiti', 'Calves': 'Polpacci', 'Chest': 'Pettorali', 'Core': 'Core', 'Forearms': 'Avambracci', 'Front Delts': 'Deltoide anteriore', 'Glutes': 'Glutei', 'Hamstrings': 'Femorali',
            'Hip Flexors': 'Flessori dell’anca', 'Lats': 'Gran dorsale', 'Lower Back': 'Lombari', 'Neck': 'Collo', 'Obliques': 'Obliqui', 'Quads': 'Quadricipiti', 'Rear Delts': 'Deltoide posteriore', 'Side Delts': 'Deltoide laterale', 'Tibialis': 'Tibiale anteriore',
            'Traps': 'Trapezio', 'Triceps': 'Tricipiti', 'Upper Back': 'Dorso alto'}
@@ -31,8 +32,8 @@ def corto(e, scelta=None):
 def run(*c, **k): subprocess.run(c, check=True, **k)
 
 def prepara():
-    if LIB.exists(): run('git', '-C', LIB, 'fetch', '-q', '--depth', '1', 'origin', 'main'); run('git', '-C', LIB, 'reset', '-q', '--hard', 'origin/main')
-    else: run('git', 'clone', '-q', '--depth', '1', FONTE, LIB)
+    if not LIB.exists(): run('git', 'clone', '-q', '--depth', '1', FONTE, LIB)
+    run('git', '-C', LIB, 'fetch', '-q', '--depth', '1', 'origin', VERSIONE); run('git', '-C', LIB, 'reset', '-q', '--hard', VERSIONE)
     run('git', '-C', LIB, 'remote', 'set-url', '--push', 'origin', 'NON-CARICARE')      # la libreria non si tocca
     if not (LIB / 'node_modules/@fontsource/barlow-condensed').exists(): run('npm', 'install', '--no-save', '--silent', '@fontsource/barlow-condensed@5', cwd=LIB)
     (LIB / '.git/info/exclude').write_text('/data/corpo/\n/web/reel*.html\n/web/src/reel*.ts\n')
